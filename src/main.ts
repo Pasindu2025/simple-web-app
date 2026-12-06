@@ -6,6 +6,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 
 <h>atthatama mn oyata adrei<h>
 <p>Automate one is success</p>
+<p>Done</p>
 <div class="ticks"></div>
 <section id="spacer"></section>
 `
