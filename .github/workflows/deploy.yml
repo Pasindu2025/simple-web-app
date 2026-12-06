@@ -1,15 +1,10 @@
 
-name: Deploy React App to AWS EC2
+name: Deploy React App to EC2
 
 on:
   push:
     branches:
-      - main
-
-  workflow_dispatch:
-
-permissions:
-  contents: read
+      - master
 
 jobs:
   deploy:
@@ -20,30 +15,20 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 20
           cache: npm
 
       - run: npm ci
-
       - run: npm run build
 
       - name: Setup SSH
-        env:
-          SSH_KEY: ${{ secrets.SSH_KEY }}
-          KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
 
       - name: Deploy build to EC2
-        env:
-          EC2_USER: ${{ secrets.EC2_USER }}
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_APP_PATH: ${{ secrets.EC2_APP_PATH }}
         run: |
-          rsync -avz \
-            -e "ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=yes -o BatchMode=yes" \
-            dist/ "$EC2_USER@$EC2_HOST:$EC2_APP_PATH/"
+          rsync -avz dist/ \
+          ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:${{ secrets.EC2_APP_PATH }}
