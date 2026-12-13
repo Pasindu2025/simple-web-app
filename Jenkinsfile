@@ -1,0 +1,24 @@
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Build stage is working!'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Test stage is working!'
+            }
+        }
+    }
+}
